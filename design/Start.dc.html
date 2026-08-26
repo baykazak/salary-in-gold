@@ -1,0 +1,73 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Manrope:wght@500;700;800&display=swap">
+  <style>
+    body { margin: 0; font-family: 'Manrope', 'Trebuchet MS', system-ui, sans-serif; }
+    a { color: #C2410C; } a:hover { color: #7C2D12; }
+    * { box-sizing: border-box; }
+    @keyframes dropIn { from { transform: translateY(-14px) rotate(-3deg); opacity: 0 } to { transform: none; opacity: 1 } }
+  </style>
+</helmet>
+<div style="width: 390px; height: 844px; background: #17130E; color: #FFF1DC; padding: 26px 18px 20px; display: flex; flex-direction: column; gap: 16px; overflow: hidden">
+
+  <div style="display: flex; align-items: center; justify-content: space-between">
+    <div style="font-size: 11px; font-weight: 800; letter-spacing: 1.4px; text-transform: uppercase; color: #B9A88C">Курс на сегодня</div>
+    <div style="display: flex; align-items: center; gap: 6px; border: 2px solid #4DE0B0; border-radius: 999px; padding: 5px 9px">
+      <svg width="8" height="8" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="4" fill="#4DE0B0"></circle></svg>
+      <span style="font-size: 10px; font-weight: 800; letter-spacing: 0.6px; color: #4DE0B0">ОБНОВЛЕНО</span>
+    </div>
+  </div>
+
+  <div style="animation: dropIn 600ms ease-out both; display: flex; justify-content: center; padding: 6px 0 2px">
+    <svg width="212" height="200" viewBox="0 0 140 132" fill="none" aria-hidden="true">
+      <path d="M42 34h56l20 30H22l20-30Z" fill="#FFD466" stroke="#17130E" stroke-width="2.5" stroke-linejoin="round"></path>
+      <path d="M22 64h96l8 52H14l8-52Z" fill="#F5B301" stroke="#17130E" stroke-width="2.5" stroke-linejoin="round"></path>
+      <path d="M22 64h30l-6 52H14l8-52Z" fill="#17130E" opacity="0.14"></path>
+      <path d="M42 34h20l-10 30H22l20-30Z" fill="#FFFFFF" opacity="0.3"></path>
+      <text x="70" y="86" text-anchor="middle" font-family="'Unbounded', 'Trebuchet MS', sans-serif" font-size="12" font-weight="800" fill="#17130E">999,9</text>
+      <text x="70" y="104" text-anchor="middle" font-family="'Unbounded', 'Trebuchet MS', sans-serif" font-size="15" font-weight="800" fill="#17130E">1 KG</text>
+      <text x="70" y="55" text-anchor="middle" font-family="'Manrope', sans-serif" font-size="9" font-weight="800" letter-spacing="1.4" fill="#17130E" opacity="0.55">FINE GOLD</text>
+    </svg>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <div style="display: flex; align-items: baseline; gap: 8px">
+      <span style="font-family: 'Unbounded', 'Trebuchet MS', sans-serif; font-size: 56px; font-weight: 800; letter-spacing: -3px; line-height: 0.9; color: #F5B301">$149,74</span>
+    </div>
+    <div style="font-size: 14px; font-weight: 700; color: #B9A88C">за грамм · 999 проба · спот</div>
+  </div>
+
+  <div style="display: flex; gap: 9px">
+    <div style="flex-grow: 1; border: 2px solid #3A3125; border-radius: 14px; padding: 11px 12px; display: flex; flex-direction: column; gap: 4px">
+      <div style="font-size: 10px; font-weight: 800; letter-spacing: 0.9px; color: #8C7E68">УНЦИЯ</div>
+      <div style="font-family: 'Unbounded', 'Trebuchet MS', sans-serif; font-size: 17px; font-weight: 700; letter-spacing: -0.6px">$4 657,30</div>
+    </div>
+    <div style="flex-grow: 1; border: 2px solid #3A3125; border-radius: 14px; padding: 11px 12px; display: flex; flex-direction: column; gap: 4px">
+      <div style="font-size: 10px; font-weight: 800; letter-spacing: 0.9px; color: #8C7E68">ЗА СУТКИ</div>
+      <div style="font-family: 'Unbounded', 'Trebuchet MS', sans-serif; font-size: 17px; font-weight: 700; letter-spacing: -0.6px; color: #FF4F87">−0,31 %</div>
+    </div>
+  </div>
+
+  <div style="flex-grow: 1"></div>
+
+  <div style="display: flex; flex-direction: column; gap: 12px">
+    <div style="font-family: 'Unbounded', 'Trebuchet MS', sans-serif; font-size: 30px; font-weight: 800; line-height: 1.02; letter-spacing: -1.4px">Сколько<br>золота стоит<br>твой месяц?</div>
+    <div style="font-size: 14px; font-weight: 600; line-height: 1.4; color: #B9A88C">Вбей зарплату — покажем её в граммах слитка. Ничего не сохраняем, никому не рассказываем.</div>
+    <div style="border: 3px solid #FFF1DC; background: #F5B301; color: #17130E; border-radius: 999px; padding: 16px; text-align: center; font-family: 'Unbounded', 'Trebuchet MS', sans-serif; font-size: 16px; font-weight: 700; letter-spacing: -0.3px; box-shadow: 5px 5px 0 #FF4F87; cursor: pointer">Взвесить зарплату</div>
+    <div style="text-align: center; font-size: 10px; font-weight: 700; color: #6F6553; letter-spacing: 0.3px">25 августа 2026 · развлечение, не инвестсовет</div>
+  </div>
+
+</div>
+</x-dc>
+<script data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {}
+</script>
+</body>
+</html>

@@ -1,0 +1,201 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Manrope:wght@500;700;800&display=swap">
+  <style>
+    body { margin: 0; font-family: 'Manrope', 'Trebuchet MS', system-ui, sans-serif; }
+    a { color: #C2410C; } a:hover { color: #7C2D12; }
+    * { box-sizing: border-box; }
+    input.amt::placeholder { color: #C9B79A; }
+  </style>
+</helmet>
+<div style="width: 390px; height: 844px; background: #FFF1DC; color: #17130E; padding: 22px 18px 18px; display: flex; flex-direction: column; gap: 13px; overflow: hidden">
+
+  <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px">
+    <div style="display: flex; align-items: center; gap: 8px">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M4 17h16l-2.5-6h-11L4 17Z" fill="#F5B301" stroke="#17130E" stroke-width="2" stroke-linejoin="round"></path>
+        <path d="M7.2 11 9 7h6l1.8 4" stroke="#17130E" stroke-width="2" stroke-linejoin="round"></path>
+      </svg>
+      <div style="font-family: 'Unbounded', 'Trebuchet MS', sans-serif; font-size: 15px; font-weight: 800; letter-spacing: -0.3px; line-height: 1.05">ЗАРПЛАТА<br>В ЗОЛОТЕ</div>
+    </div>
+    <div style="display: flex; align-items: center; gap: 7px; border: 2px solid #17130E; background: #F5B301; padding: 7px 11px; border-radius: 999px">
+      <svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="4" fill="#17130E"></circle></svg>
+      <span style="font-size: 11px; font-weight: 800; letter-spacing: 0.3px">{{ priceLabel }} / г</span>
+    </div>
+  </div>
+
+  <div style="display: flex; gap: 7px">
+    <sc-for list="{{ currencies }}" as="c" hint-placeholder-count="4">
+      <div onClick="{{ c.pick }}" style="{{ c.style }}">{{ c.code }}</div>
+    </sc-for>
+  </div>
+
+  <div style="border: 3px solid #17130E; background: #FFFFFF; border-radius: 18px; padding: 12px 15px 13px; box-shadow: 5px 5px 0 #17130E; display: flex; flex-direction: column; gap: 4px">
+    <div style="font-size: 10px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; color: #9C8A70">Зарплата в месяц</div>
+    <div style="display: flex; align-items: baseline; gap: 8px">
+      <input class="amt" type="text" inputmode="numeric" placeholder="0" value="{{ amountText }}" onChange="{{ onAmount }}" onInput="{{ onAmount }}" style="border: 0; outline: 0; width: 100%; min-width: 0; padding: 0; background: transparent; color: #17130E; font-family: 'Unbounded', 'Trebuchet MS', sans-serif; font-size: 32px; font-weight: 700; letter-spacing: -1px">
+      <span style="font-family: 'Unbounded', 'Trebuchet MS', sans-serif; font-size: 15px; font-weight: 500; color: #9C8A70">{{ symbol }}</span>
+    </div>
+  </div>
+
+  <div style="display: flex; gap: 7px">
+    <sc-for list="{{ presets }}" as="p" hint-placeholder-count="3">
+      <div onClick="{{ p.pick }}" style="flex-grow: 1; text-align: center; border: 2px solid #17130E; background: #FFF1DC; border-radius: 999px; padding: 7px 4px; font-size: 12px; font-weight: 800; cursor: pointer">{{ p.label }}</div>
+    </sc-for>
+  </div>
+
+  <div style="border: 3px solid #17130E; background: #17130E; color: #FFF1DC; border-radius: 22px; padding: 15px 16px; box-shadow: 6px 6px 0 #F5B301; display: flex; align-items: center; gap: 12px">
+    <div style="display: flex; flex-direction: column; gap: 9px; flex-grow: 1; min-width: 0">
+      <div style="font-size: 10px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; color: #B9A88C">Это в золоте</div>
+      <div style="display: flex; align-items: baseline; gap: 6px">
+        <span style="font-family: 'Unbounded', 'Trebuchet MS', sans-serif; font-size: 44px; font-weight: 800; line-height: 0.86; letter-spacing: -2px; color: {{ accent }}">{{ gramsText }}</span>
+        <span style="font-family: 'Unbounded', 'Trebuchet MS', sans-serif; font-size: 18px; font-weight: 500">г</span>
+      </div>
+      <div style="font-size: 12px; font-weight: 700; color: #B9A88C; line-height: 1.3">{{ fillLabel }} слитка в 1 кг</div>
+    </div>
+    <svg width="140" height="132" viewBox="0 0 140 132" fill="none" aria-hidden="true">
+      <defs>
+        <clipPath id="ingot-main">
+          <path d="M42 34h56l20 30H22l20-30Z"></path>
+          <path d="M22 64h96l8 52H14l8-52Z"></path>
+        </clipPath>
+      </defs>
+      <path d="M42 34h56l20 30H22l20-30Z" fill="{{ accent }}" stroke="#17130E" stroke-width="2.5" stroke-linejoin="round"></path>
+      <path d="M22 64h96l8 52H14l8-52Z" fill="{{ accent }}" stroke="#17130E" stroke-width="2.5" stroke-linejoin="round"></path>
+      <path d="M22 64h30l-6 52H14l8-52Z" fill="#17130E" opacity="0.12"></path>
+      <path d="M42 34h20l-10 30H22l20-30Z" fill="#FFFFFF" opacity="0.22"></path>
+      <text x="70" y="86" text-anchor="middle" font-family="'Unbounded', 'Trebuchet MS', sans-serif" font-size="12" font-weight="800" fill="#17130E">999,9</text>
+      <text x="70" y="104" text-anchor="middle" font-family="'Unbounded', 'Trebuchet MS', sans-serif" font-size="15" font-weight="800" fill="#17130E">1 KG</text>
+      <text x="70" y="55" text-anchor="middle" font-family="'Manrope', sans-serif" font-size="9" font-weight="800" letter-spacing="1.4" fill="#17130E" opacity="0.55">FINE GOLD</text>
+      <g clip-path="url(#ingot-main)">
+        <rect x="0" y="0" width="140" height="{{ scrimH }}" fill="#17130E" opacity="0.55"></rect>
+        <rect x="0" y="{{ levelY }}" width="140" height="3" fill="#FFF1DC"></rect>
+      </g>
+      <path d="M42 34h56l20 30H22l20-30Z" stroke="#17130E" stroke-width="2.5" stroke-linejoin="round"></path>
+      <path d="M22 64h96l8 52H14l8-52Z" stroke="#17130E" stroke-width="2.5" stroke-linejoin="round"></path>
+    </svg>
+  </div>
+
+  <div style="border: 3px solid #17130E; background: #FF4F87; border-radius: 20px; padding: 14px 15px; display: flex; flex-direction: column; gap: 6px">
+    <div style="font-family: 'Unbounded', 'Trebuchet MS', sans-serif; font-size: 16px; font-weight: 800; line-height: 1.15; letter-spacing: -0.4px">{{ memeTitle }}</div>
+    <div style="font-size: 13px; font-weight: 600; line-height: 1.35">{{ memeSub }}</div>
+  </div>
+
+  <div style="display: flex; gap: 9px">
+    <div style="flex-grow: 1; border: 3px solid #17130E; background: #4DE0B0; border-radius: 16px; padding: 11px 12px; display: flex; flex-direction: column; gap: 3px">
+      <div style="font-size: 10px; font-weight: 800; letter-spacing: 0.9px; text-transform: uppercase">За год</div>
+      <div style="font-family: 'Unbounded', 'Trebuchet MS', sans-serif; font-size: 20px; font-weight: 700; letter-spacing: -0.8px">{{ yearText }} г</div>
+    </div>
+    <div style="flex-grow: 1; border: 3px solid #17130E; background: #FFF1DC; border-radius: 16px; padding: 11px 12px; display: flex; flex-direction: column; gap: 3px">
+      <div style="font-size: 10px; font-weight: 800; letter-spacing: 0.9px; text-transform: uppercase; color: #9C8A70">До слитка 1 кг</div>
+      <div style="font-family: 'Unbounded', 'Trebuchet MS', sans-serif; font-size: 20px; font-weight: 700; letter-spacing: -0.8px">{{ monthsText }}</div>
+    </div>
+  </div>
+
+  <div style="text-align: center; font-size: 10px; font-weight: 700; color: #9C8A70; letter-spacing: 0.3px">Курс золота на 25 августа 2026 · только ради веселья</div>
+
+</div>
+</x-dc>
+<script data-dc-script data-props='{"$preview":{"width":390,"height":844},"goldPerGram":{"editor":"float","default":149.74,"min":50,"max":400,"step":0.01,"unit":"$/г","section":"Данные"},"accent":{"editor":"color","default":"#F5B301","options":["#F5B301","#4DE0B0","#FF4F87","#FFF1DC"],"section":"Стиль"}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { code: 'KZT', amount: 500000 };
+  }
+
+  rates() {
+    return {
+      KZT: { code: 'KZT', symbol: '₸', perUsd: 458.76, presets: [300000, 500000, 1000000] },
+      USD: { code: 'USD', symbol: '$', perUsd: 1, presets: [1000, 3000, 8000] },
+      EUR: { code: 'EUR', symbol: '€', perUsd: 0.85618, presets: [1000, 2500, 6000] },
+      RUB: { code: 'RUB', symbol: '₽', perUsd: 82.80, presets: [80000, 150000, 400000] }
+    };
+  }
+
+  fmt(n, digits) {
+    try {
+      return new Intl.NumberFormat('ru-RU', { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(n);
+    } catch (e) {
+      return String(n);
+    }
+  }
+
+  meme(g) {
+    if (!(g > 0)) return ['ВВЕДИ СУММУ', 'И узнаешь, сколько золота у тебя утекает сквозь пальцы каждый месяц.'];
+    if (g < 1) return ['МЕНЬШЕ СКРЕПКИ', 'Это даже не серёжка. Это блёстка. Но она твоя.'];
+    if (g < 5) return ['ОДНО КОЛЕЧКО', 'Хватит на тонкое обручальное. На камень — уже нет.'];
+    if (g < 20) return ['СЛИТОК-ВИЗИТКА', 'Такие продают в банке в блистере. Помещается в кошелёк.'];
+    if (g < 50) return ['ЦЕПЬ. ТОНКАЯ.', 'Рэперы такую не носят, но начало положено.'];
+    if (g < 150) return ['ПОЛКИРПИЧА', 'Дракон бы уже задумался пустить тебя в пещеру.'];
+    if (g < 500) return ['ВЕС ЯБЛОКА', 'Только яблоко ты бы съел, а это — нет.'];
+    if (g < 1000) return ['ПОЧТИ КИЛОГРАММ', 'На этом этапе за тобой обычно ходит охрана.'];
+    return ['ТЫ — ЗОЛОТОЙ ЗАПАС', 'Больше килограмма за месяц. Национальный банк нервно курит.'];
+  }
+
+  renderVals() {
+    const perGram = Number(this.props.goldPerGram) || 149.74;
+    const accent = this.props.accent ?? '#F5B301';
+    const rates = this.rates();
+    const cur = rates[this.state.code] || rates.KZT;
+    const amount = Number(this.state.amount) || 0;
+    const usd = amount / cur.perUsd;
+    const grams = usd / perGram;
+    const pct = Math.max(0, Math.min(100, (grams / 1000) * 100));
+    const shownPct = grams > 0 ? Math.max(pct, 3) : 0;
+    const fillH = (shownPct / 100) * 52;
+    const levelY = 116 - fillH;
+
+    const base = 'flex-grow: 1; text-align: center; border: 3px solid #17130E; border-radius: 999px; padding: 8px 4px; font-size: 12px; font-weight: 800; letter-spacing: 0.4px; cursor: pointer; ';
+    const currencies = Object.keys(rates).map((k) => ({
+      code: k,
+      style: base + (k === this.state.code
+        ? 'background: #17130E; color: #FFF1DC; box-shadow: 3px 3px 0 ' + accent + ';'
+        : 'background: #FFF1DC; color: #17130E;'),
+      pick: () => this.setState({ code: k, amount: rates[k].presets[1] })
+    }));
+
+    const presets = cur.presets.map((v) => ({
+      label: '+ ' + this.fmt(v, 0),
+      pick: () => this.setState({ amount: v })
+    }));
+
+    const m = this.meme(grams);
+    const monthsToBar = grams > 0 ? Math.ceil(1000 / grams) : 0;
+    let monthsText = '—';
+    if (grams > 0) {
+      monthsText = monthsToBar <= 1 ? 'уже есть' : this.fmt(monthsToBar, 0) + ' мес.';
+    }
+
+    return {
+      accent: accent,
+      priceLabel: '$' + this.fmt(perGram, 2),
+      currencies: currencies,
+      presets: presets,
+      symbol: cur.symbol,
+      amountText: amount ? this.fmt(amount, 0) : '',
+      gramsText: this.fmt(grams, grams < 10 ? 2 : 1),
+      fillPct: shownPct,
+      scrimH: levelY,
+      levelY: levelY,
+      fillLabel: this.fmt(pct, pct < 10 ? 1 : 0) + ' % от',
+      memeTitle: m[0],
+      memeSub: m[1],
+      yearText: this.fmt(grams * 12, grams * 12 < 10 ? 2 : 1),
+      monthsText: monthsText,
+      onAmount: (e) => {
+        const raw = String(e.target.value).replace(/[^0-9]/g, '');
+        this.setState({ amount: raw ? Number(raw) : 0 });
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>
