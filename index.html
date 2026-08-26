@@ -283,7 +283,7 @@
   <div class="milestones" id="milestones"></div>
 
   <div class="actions">
-    <button class="btn btn-primary" id="shareBtn" type="button">Поделиться результатом</button>
+    <button class="btn btn-primary" id="shareBtn" type="button">Поделиться картинкой</button>
     <button class="btn btn-secondary" id="refreshBtn" type="button" title="Обновить курс" aria-label="Обновить курс">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <path d="M20 12a8 8 0 1 1-2.6-5.9" stroke="#17130E" stroke-width="2.4" stroke-linecap="round"></path>
@@ -681,18 +681,274 @@
       + fmt((g / 1000) * 100, 1) + ' % слитка в 1 кг). Золото по $' + fmt(perGramUsd(), 2) + ' за грамм.';
   }
 
+  /* ---------- картинка для шэра ---------- */
+
+  var INK = '#17130E', PAPER = '#FFF1DC', GOLD = '#F5B301',
+      GOLD_LIGHT = '#FFD466', PINK = '#FF4F87', MUTED = '#6F6553', MUTED_DARK = '#B9A88C';
+
+  function roundRect(ctx, x, y, w, h, r) {
+    if (ctx.roundRect) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); return; }
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function display(size, weight) {
+    return (weight || 800) + ' ' + size + "px 'Unbounded', 'Trebuchet MS', sans-serif";
+  }
+  function body(size, weight) {
+    return (weight || 700) + ' ' + size + "px 'Manrope', 'Trebuchet MS', sans-serif";
+  }
+
+  function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+    var words = text.split(' '), line = '', drawn = 0;
+    for (var i = 0; i < words.length; i++) {
+      var test = line ? line + ' ' + words[i] : words[i];
+      if (ctx.measureText(test).width > maxWidth && line) {
+        ctx.fillText(line, x, y + drawn * lineHeight);
+        drawn++;
+        line = words[i];
+      } else {
+        line = test;
+      }
+    }
+    if (line) { ctx.fillText(line, x, y + drawn * lineHeight); drawn++; }
+    return drawn;
+  }
+
+  // Слиток в перспективе: те же пропорции, что и на экране (viewBox 140x132).
+  function drawIngot(ctx, x, y, scale, fillRatio) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = INK;
+
+    var top = new Path2D('M42 34h56l20 30H22l20-30Z');
+    var bodyPath = new Path2D('M22 64h96l8 52H14l8-52Z');
+
+    ctx.fillStyle = GOLD_LIGHT; ctx.fill(top); ctx.stroke(top);
+    ctx.fillStyle = GOLD; ctx.fill(bodyPath); ctx.stroke(bodyPath);
+
+    ctx.fillStyle = INK;
+    ctx.textAlign = 'center';
+    ctx.font = display(12, 800);
+    ctx.fillText('999,9', 70, 86);
+    ctx.font = display(15, 800);
+    ctx.fillText('1 KG', 70, 104);
+
+    // Тень на незаполненной части.
+    var shown = fillRatio > 0 ? Math.max(fillRatio, 0.03) : 0;
+    var levelY = 116 - shown * 52;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, 140, levelY);
+    ctx.clip();
+    ctx.fillStyle = 'rgba(23, 19, 14, 0.55)';
+    ctx.fill(top);
+    ctx.fill(bodyPath);
+    ctx.restore();
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, levelY - 1.5, 140, 3);
+    ctx.clip();
+    ctx.fillStyle = PAPER;
+    ctx.fill(bodyPath);
+    ctx.restore();
+
+    ctx.stroke(top);
+    ctx.stroke(bodyPath);
+    ctx.restore();
+  }
+
+  function drawShareImage() {
+    var g = grams();
+    var pct = (g / 1000) * 100;
+    var m = meme(g);
+    var cur = currency();
+    var S = 2, W = 540, H = 960;
+
+    var canvas = document.createElement('canvas');
+    canvas.width = W * S;
+    canvas.height = H * S;
+    var ctx = canvas.getContext('2d');
+    ctx.scale(S, S);
+    ctx.textBaseline = 'alphabetic';
+
+    ctx.fillStyle = PINK;
+    ctx.fillRect(0, 0, W, H);
+
+    // Карточка с жёсткой тенью.
+    var cx = 32, cy = 92, cw = 476, ch = 744, pad = 30;
+    ctx.fillStyle = INK;
+    roundRect(ctx, cx + 10, cy + 10, cw, ch, 28); ctx.fill();
+    ctx.fillStyle = PAPER;
+    roundRect(ctx, cx, cy, cw, ch, 28); ctx.fill();
+    ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.stroke();
+
+    var left = cx + pad, right = cx + cw - pad, inner = right - left;
+    ctx.textAlign = 'left';
+
+    // Шапка карточки.
+    drawIngot(ctx, left - 2, cy + 26, 0.22, 1);
+    ctx.fillStyle = INK;
+    ctx.font = body(13, 800);
+    ctx.fillText('МОЙ МЕСЯЦ В ЗОЛОТЕ', left + 34, cy + 50);
+
+    // Главное число.
+    var numY = cy + 156;
+    ctx.font = display(96, 800);
+    var numText = g > 0 ? fmt(g, gramsDigits(g)) : '0';
+    ctx.fillText(numText, left, numY);
+    var numW = ctx.measureText(numText).width;
+    ctx.font = display(30, 500);
+    ctx.fillText('г', left + numW + 12, numY);
+
+    ctx.fillStyle = MUTED;
+    ctx.font = body(16, 700);
+    ctx.fillText('это ' + fmt(pct, pct > 0 && pct < 10 ? 2 : 1) + ' % слитка в 1 кг', left, numY + 32);
+
+    // Мем-плашка.
+    var mY = numY + 56, mH = 104;
+    ctx.fillStyle = GOLD;
+    roundRect(ctx, left, mY, inner, mH, 20); ctx.fill();
+    ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke();
+    ctx.fillStyle = INK;
+    ctx.font = display(23, 800);
+    ctx.fillText(m[0], left + 18, mY + 38);
+    ctx.font = body(15, 600);
+    wrapText(ctx, m[1], left + 18, mY + 64, inner - 36, 21);
+
+    // Строки с данными.
+    var rowY = mY + mH + 40;
+    var rows = [
+      ['Зарплата', fmt(state.amount, 0) + ' ' + cur.symbol],
+      ['Золото', '$' + fmt(perGramUsd(), 2) + ' / г'],
+      ['За год', g > 0 ? fmt(g * 12, gramsDigits(g * 12)) + ' г' : '—']
+    ];
+    rows.forEach(function (r, i) {
+      var y = rowY + i * 42;
+      ctx.fillStyle = MUTED;
+      ctx.font = body(16, 700);
+      ctx.textAlign = 'left';
+      ctx.fillText(r[0], left, y);
+      ctx.fillStyle = INK;
+      ctx.font = display(18, 700);
+      ctx.textAlign = 'right';
+      ctx.fillText(r[1], right, y);
+      if (i < rows.length - 1) {
+        ctx.strokeStyle = '#D8C6A8';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath();
+        ctx.moveTo(left, y + 14);
+        ctx.lineTo(right, y + 14);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+    });
+
+    // Тёмная плашка со слитком.
+    var dY = rowY + rows.length * 42 + 8, dH = 150;
+    ctx.fillStyle = INK;
+    roundRect(ctx, left, dY, inner, dH, 20); ctx.fill();
+    ctx.textAlign = 'left';
+    ctx.fillStyle = MUTED_DARK;
+    ctx.font = body(13, 800);
+    ctx.fillText('СЛИТОК 1 КГ', left + 20, dY + 36);
+    ctx.fillStyle = GOLD;
+    ctx.font = display(32, 800);
+    ctx.fillText(fmt(pct, pct > 0 && pct < 10 ? 2 : 1) + ' %', left + 20, dY + 78);
+    ctx.fillStyle = MUTED_DARK;
+    ctx.font = body(14, 700);
+    wrapText(ctx, 'Остальное пока лежит у кого-то другого.', left + 20, dY + 104, inner - 190, 19);
+    drawIngot(ctx, right - 150, dY + 12, 0.92, pct / 100);
+
+    // Подвал карточки.
+    var fY = cy + ch - 46;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 3;
+    ctx.setLineDash([]);
+    ctx.beginPath();
+    ctx.moveTo(left, fY - 26);
+    ctx.lineTo(right, fY - 26);
+    ctx.stroke();
+
+    ctx.fillStyle = INK;
+    ctx.textAlign = 'left';
+    ctx.font = display(15, 800);
+    ctx.fillText('ЗАРПЛАТА', left, fY);
+    ctx.fillText('В ЗОЛОТЕ', left, fY + 19);
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = MUTED;
+    ctx.font = body(13, 700);
+    var today = new Date().toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
+    ctx.fillText(today, right, fY);
+    var where = location.host ? (location.host + location.pathname).replace(/index\.html$/, '') : '';
+    if (where) ctx.fillText(where, right, fY + 19);
+
+    return new Promise(function (resolve, reject) {
+      canvas.toBlob(function (blob) {
+        if (blob) resolve(blob); else reject(new Error('нет картинки'));
+      }, 'image/png');
+    });
+  }
+
+  function fontsReady() {
+    if (!document.fonts || !document.fonts.load) return Promise.resolve();
+    return Promise.all([
+      document.fonts.load(display(96, 800), '0123456789,'),
+      document.fonts.load(display(23, 800), 'СЛИТОК'),
+      document.fonts.load(body(16, 700), 'Зарплата')
+    ]).catch(function () {});
+  }
+
+  function saveBlob(blob, filename) {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 10000);
+  }
+
   el.shareBtn.addEventListener('click', function () {
-    var text = shareText();
-    if (navigator.share) {
-      navigator.share({ title: 'Зарплата в золоте', text: text }).catch(function () {});
-      return;
-    }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(function () { toast('Скопировано'); })
-        .catch(function () { toast('Не вышло скопировать'); });
-    } else {
-      toast('Копирование недоступно');
-    }
+    var btn = this;
+    btn.disabled = true;
+    fontsReady()
+      .then(drawShareImage)
+      .then(function (blob) {
+        var file = new File([blob], 'zarplata-v-zolote.png', { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+          return navigator.share({ files: [file], title: 'Зарплата в золоте', text: shareText() })
+            .catch(function (e) {
+              if (e && e.name === 'AbortError') return;
+              saveBlob(blob, file.name);
+              toast('Картинка сохранена');
+            });
+        }
+        saveBlob(blob, file.name);
+        toast('Картинка сохранена');
+      })
+      .catch(function () {
+        var text = shareText();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () { toast('Скопирован текст'); })
+            .catch(function () { toast('Не вышло поделиться'); });
+        } else {
+          toast('Не вышло поделиться');
+        }
+      })
+      .then(function () { btn.disabled = false; });
   });
 
   el.refreshBtn.addEventListener('click', function () { refresh(); });
